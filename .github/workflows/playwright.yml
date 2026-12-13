@@ -1,13 +1,8 @@
 name: Playwright Tests
 on:
-  push:
-    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
   test:
     timeout-minutes: 60
@@ -34,22 +29,3 @@ jobs:
           playwright-report/
           screenshots/
         retention-days: 30
-    - uses: actions/upload-pages-artifact@v3
-      if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-      with:
-        path: playwright-report/
-
-  deploy:
-    needs: test
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-    - name: Deploy report to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
